@@ -387,6 +387,14 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th{color:var(--mut);f
       <button class="listItem" id="goHelp"><span class="ic2" style="background:#dcfce7">❓</span><span style="flex:1"><b>সাহায্য ও সাপোর্ট</b><span>সাধারণ প্রশ্ন ও যোগাযোগ</span></span>›</button>
       <button class="listItem" id="installBtnProfile" style="display:none"><span class="ic2" style="background:#dcfce7">📲</span><span style="flex:1"><b>অ্যাপ ইনস্টল করুন</b><span>হোম স্ক্রিনে আইকনসহ ফুল-স্ক্রিন অ্যাপ হিসেবে খুলবে</span></span>›</button>
       <button class="listItem" id="logoutBtn"><span class="ic2" style="background:#fee2e2">🚪</span><span style="flex:1"><b style="color:#dc2626">লগ আউট</b><span>অ্যাকাউন্ট থেকে বের হোন</span></span>›</button>
+      <div id="resetBlock" style="display:none">
+        <div class="secHead"><h3 style="color:#dc2626">⚠️ ডেঞ্জার জোন</h3></div>
+        <div class="card" style="border:2px solid #fca5a5;background:#fef2f2;padding:14px">
+          <b style="color:#b91c1c;font-size:15.5px">🗑️ সব ডেটা রিসেট</b>
+          <p style="font-size:13.5px;color:#7f1d1d;margin:6px 0 12px;line-height:1.55">সব ট্যুর, গেস্ট, পেমেন্ট, খরচ ও নোটিফিকেশন <b>স্থায়ীভাবে মুছে যাবে</b> এবং অ্যাপ একদম খালি হয়ে যাবে। তবে আপনার অ্যাকাউন্ট ও লগইন (মোবাইল + পাসওয়ার্ড) এবং কোম্পানি সেটিংস আগের মতোই থাকবে। এই কাজ ফিরিয়ে আনা যাবে না।</p>
+          <button class="btnDanger" id="resetAllBtn" style="width:100%;padding:13px;font-size:15.5px">⚠️ সব ডেটা রিসেট করুন</button>
+        </div>
+      </div>
     </div>
 
     <!-- COMPANY SETTINGS -->
@@ -714,8 +722,35 @@ document.getElementById('rpDue').addEventListener('click',function(){var f=rpF()
 document.getElementById('rpExport').addEventListener('click',function(){download('TMC-Backup-'+todayStr()+'.json',JSON.stringify(DB,null,2),'application/json');toast('✅ ব্যাকআপ ডাউনলোড হয়েছে')});
 document.getElementById('importFile').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;if(!isMgr()){toast('ব্যাকআপ ইমপোর্ট শুধু Owner/Manager করতে পারবেন');e.target.value='';return}var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d.users||!d.tours)throw 0;DB=d;save();location.reload()}catch(x){toast('❌ ভুল ফাইল — সঠিক ব্যাকআপ JSON দিন')}};r.readAsText(f);e.target.value=''});
 /* PROFILE & SETTINGS */
-function renderProfile(){var u=me();if(!u)return;curUser=u;document.getElementById('pfName').textContent=u.name;document.getElementById('pfMeta').textContent='📱 '+u.mobile+' • '+((DB.settings||{}).name||'');document.getElementById('pfRole').textContent=roleLabel(u.role);document.getElementById('ownerBlock').style.display=isOwner()?'block':'none';document.getElementById('goSettings').style.display=isMgr()?'flex':'none';document.getElementById('notifState').textContent=DB.notif?'চালু আছে':'বন্ধ আছে'}
+function renderProfile(){var u=me();if(!u)return;curUser=u;document.getElementById('pfName').textContent=u.name;document.getElementById('pfMeta').textContent='📱 '+u.mobile+' • '+((DB.settings||{}).name||'');document.getElementById('pfRole').textContent=roleLabel(u.role);document.getElementById('ownerBlock').style.display=isOwner()?'block':'none';document.getElementById('resetBlock').style.display=isOwner()?'block':'none';document.getElementById('goSettings').style.display=isMgr()?'flex':'none';document.getElementById('notifState').textContent=DB.notif?'চালু আছে':'বন্ধ আছে'}
 document.getElementById('logoutBtn').addEventListener('click',doLogout);
+/* RESET ALL DATA — শুধু Owner; অ্যাকাউন্ট ও কোম্পানি সেটিংস থাকে */
+document.getElementById('resetAllBtn').addEventListener('click',function(){
+  if(!isOwner())return toast('সব ডেটা রিসেট শুধু Owner (Delowar)-এর জন্য');
+  var payCount=DB.guests.reduce(function(s,g){return s+(g.payments||[]).length},0);
+  openSheet('<h3 style="color:#b91c1c">⚠️ সব ডেটা রিসেট করবেন?</h3>'+
+  '<p style="font-size:14px;color:#475569;line-height:1.6">নিচের সবকিছু <b style="color:#dc2626">স্থায়ীভাবে মুছে যাবে</b>:</p>'+
+  '<div class="kv"><span>🚌 ট্যুর</span><b>'+DB.tours.length+'টি</b></div>'+
+  '<div class="kv"><span>👥 গেস্ট (পেমেন্টসহ)</span><b>'+DB.guests.length+' জন</b></div>'+
+  '<div class="kv"><span>💳 পেমেন্ট</span><b>'+payCount+'টি</b></div>'+
+  '<div class="kv"><span>💸 খরচ</span><b>'+(DB.expenses||[]).length+'টি</b></div>'+
+  '<div class="kv" style="border:none"><span>🔔 নোটিফিকেশন</span><b>'+(DB.notifications||[]).length+'টি</b></div>'+
+  '<p style="font-size:14px;color:#475569;line-height:1.6;margin-top:12px">✅ <b>যা থাকবে:</b> সব ব্যবহারকারী অ্যাকাউন্ট ও লগইন (মোবাইল + পাসওয়ার্ড) এবং কোম্পানি সেটিংস (নাম, লোগো, ট্যাগলাইন)।</p>'+
+  '<p style="font-size:13px;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:9px 11px">💡 প্রয়োজনে আগে রিপোর্ট পেজ থেকে "ব্যাকআপ এক্সপোর্ট" করে রাখুন — রিসেটের পর ডেটা ফিরিয়ে আনা যাবে না।</p>'+
+  '<div class="btnRow"><button class="btnGhost" onclick="closeSheet()">বাতিল</button><button class="btnDanger" id="cfReset1">বুঝেছি, এগিয়ে যান ›</button></div>');
+  document.getElementById('cfReset1').addEventListener('click',function(){
+    openSheet('<h3 style="color:#b91c1c">🚨 শেষবার নিশ্চিত করুন</h3>'+
+    '<p style="font-size:14.5px;color:#475569;line-height:1.65">আপনি কি <b>একদম নিশ্চিত</b>? "সব ডেটা রিসেট করুন" চাপলেই সব ট্যুর, গেস্ট, পেমেন্ট, খরচ ও নোটিফিকেশন এখনই মুছে যাবে এবং অ্যাপ খালি হয়ে যাবে।<br><br>আপনার অ্যাকাউন্ট ও লগইন আগের মতোই থাকবে — একই মোবাইল ও পাসওয়ার্ড দিয়ে লগইন করতে পারবেন।</p>'+
+    '<div class="btnRow"><button class="btnGhost" onclick="closeSheet()">না, ফিরে যান</button><button class="btnDanger" id="cfReset2">🗑️ হ্যাঁ, সব ডেটা রিসেট করুন</button></div>');
+    document.getElementById('cfReset2').addEventListener('click',function(){
+      DB.tours=[];DB.guests=[];DB.expenses=[];DB.notifications=[];
+      curTourId=null;curGuestId=null;editTourId=null;editGuestId=null;editPayId=null;editExpenseId=null;guestQuery='';tourFilter='সব';
+      save();updateBell();closeSheet();
+      toast('✅ সব ডেটা রিসেট হয়েছে — অ্যাপ এখন খালি');
+      show('dashboard');
+    });
+  });
+});
 document.getElementById('notifBtn').addEventListener('click',function(){if(!isMgr())return toast('নোটিফিকেশন সেটিংস শুধু Owner/Manager বদলাতে পারবেন');DB.notif=!DB.notif;save();renderProfile();toast(DB.notif?'🔔 নোটিফিকেশন চালু':'🔕 নোটিফিকেশন বন্ধ')});
 document.getElementById('goHelp').addEventListener('click',function(){show('help')});
 document.getElementById('pfSettingsBtn').addEventListener('click',function(){var u=me();openSheet('<h3>⚙️ প্রোফাইল সেটিংস</h3><div class="field"><label>নাম</label><div class="inWrap"><input id="psName" value="'+esc(u.name)+'"></div></div><div class="field"><label>মোবাইল (লগইন)</label><div class="inWrap"><input id="psMobile" value="'+esc(u.mobile)+'"></div></div><button class="btnPrimary" id="psSave">সংরক্ষণ করুন</button>');document.getElementById('psSave').addEventListener('click',function(){u.name=document.getElementById('psName').value.trim()||u.name;var nm=document.getElementById('psMobile').value.trim();if(DB.users.some(function(x){return x.mobile===nm&&x.id!==u.id}))return toast('এই মোবাইল অন্য অ্যাকাউন্টে আছে');u.mobile=nm;save();closeSheet();renderProfile();toast('✅ সেভ হয়েছে')})});
