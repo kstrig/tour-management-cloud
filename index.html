@@ -66,8 +66,18 @@ input,select,textarea{min-height:44px}
 .imgPrevBox{background:#f8fafc;border:1.5px dashed var(--line);border-radius:12px;overflow:hidden;margin-bottom:8px;text-align:center;color:#64748b;font-size:13px}
 .imgPrevBox img{width:100%;height:150px;object-fit:cover;display:block}
 .statGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.statCard{border-radius:var(--radius);padding:14px 12px;color:#fff;min-height:96px}
+.statCard{border-radius:var(--radius);padding:14px 12px;color:#fff;min-height:96px;position:relative;text-align:left;width:100%;font-family:inherit}
+button.statCard{cursor:pointer}
 .statCard .ic{font-size:22px}.statCard .lb{font-size:13px;opacity:.95}.statCard .vl{font-size:22px;font-weight:800;line-height:1.1}
+.statCard .go{position:absolute;top:10px;right:12px;font-size:20px;font-weight:800;opacity:.85;line-height:1}
+.statCard .tap{font-size:11.5px;opacity:.9;margin-top:3px}
+#dashFin{cursor:pointer}
+#dashFin:active{transform:scale(.99)}
+.agMeta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;text-align:center}
+.listItem .agMeta{display:grid}
+.agMeta .fb{background:#f8fafc;border-radius:10px;padding:8px 2px}
+.agMeta .fb span{font-size:11.5px;color:var(--mut);display:block}
+.agMeta .fb b{display:block;font-size:15px;margin-top:1px}
 .cBlue{background:#0b63e5}.cGreen{background:#16a34a}.cOrange{background:#f59e0b}.cPurple{background:#7c3aed}.cTeal{background:#0d9488}.cRed{background:#e11d48}
 .secHead{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 10px}.secHead h3{margin:0;font-size:16.5px}.secHead button{background:none;color:var(--blue);font-weight:700;min-height:36px}
 .card{background:var(--card);border-radius:var(--radius);padding:12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(15,31,61,.06)}
@@ -284,10 +294,10 @@ button:focus-visible,a:focus-visible{outline:2px solid #8db8ff;outline-offset:2p
     <div class="view" id="v-dashboard">
       <button type="button" class="heroTour" id="heroTour" aria-label="ফিচার্ড ট্যুর খুলুন"></button>
       <div class="statGrid">
-        <div class="statCard cBlue"><div class="ic">🚌</div><div class="lb">Total Tours</div><div class="vl" id="stTours">0</div></div>
-        <div class="statCard cGreen"><div class="ic">👥</div><div class="lb">Total Guests</div><div class="vl" id="stGuests">0</div></div>
-        <div class="statCard cOrange"><div class="ic">💳</div><div class="lb">Collected</div><div class="vl" id="stCollected">৳ 0</div></div>
-        <div class="statCard cPurple"><div class="ic">🛒</div><div class="lb">Pending</div><div class="vl" id="stPending">৳ 0</div></div>
+        <button type="button" class="statCard cBlue" id="cardTours" aria-label="সব ট্যুরের লিস্ট দেখুন"><span class="go">›</span><div class="ic">🚌</div><div class="lb">Total Tours</div><div class="vl" id="stTours">0</div><div class="tap">সব ট্যুর দেখতে ট্যাপ করুন</div></button>
+        <button type="button" class="statCard cGreen" id="cardGuests" aria-label="সব ট্যুরের সব গেস্টের লিস্ট দেখুন"><span class="go">›</span><div class="ic">👥</div><div class="lb">Total Guests</div><div class="vl" id="stGuests">0</div><div class="tap">সব গেস্ট দেখতে ট্যাপ করুন</div></button>
+        <button type="button" class="statCard cOrange" id="cardCollected" aria-label="হিসাব পেজ খুলুন"><span class="go">›</span><div class="ic">💳</div><div class="lb">Collected</div><div class="vl" id="stCollected">৳ 0</div><div class="tap">হিসাব দেখতে ট্যাপ করুন</div></button>
+        <button type="button" class="statCard cPurple" id="cardPending" aria-label="হিসাব পেজ খুলুন"><span class="go">›</span><div class="ic">🛒</div><div class="lb">Pending</div><div class="vl" id="stPending">৳ 0</div><div class="tap">হিসাব দেখতে ট্যাপ করুন</div></button>
       </div>
       <div class="secHead"><h3>💹 আয়-ব্যয়-লাভ সারাংশ</h3></div>
       <div class="card" id="dashFin"></div>
@@ -303,6 +313,13 @@ button:focus-visible,a:focus-visible{outline:2px solid #8db8ff;outline-offset:2p
     <div class="view" id="v-tours">
       <div class="chips" id="tourChips"></div>
       <div id="tourList"></div>
+    </div>
+
+    <!-- ALL GUESTS (সব ট্যুরের সব গেস্ট একসাথে) -->
+    <div class="view" id="v-allGuests">
+      <div class="searchBar"><input id="allGuestSearch" type="search" placeholder="🔍 গেস্টের নাম, মোবাইল বা ট্যুর দিয়ে খুঁজুন..."></div>
+      <div class="card" id="allGuestSummary"></div>
+      <div id="allGuestList"></div>
     </div>
 
     <!-- TOUR DETAIL -->
@@ -439,6 +456,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #8db8ff;outline-offset:2p
         <p style="font-size:12px;color:#64748b;margin:8px 0 0">ফিল্টার সব রিপোর্ট ও ডাউনলোডে প্রযোজ্য হবে। তারিখ ফিল্টার পেমেন্ট ও খরচের তারিখ অনুযায়ী কাজ করে।</p>
       </div>
       <button class="listItem" id="rpSummary"><span class="ic2" style="background:#dbeafe">📊</span><span style="flex:1"><b>ট্যুর সারাংশ রিপোর্ট</b><span>সারসংক্ষেপ তথ্য দেখুন</span></span>›</button>
+      <button class="listItem" id="rpAllGuests"><span class="ic2" style="background:#dcfce7">👥</span><span style="flex:1"><b>সব গেস্ট (সব ট্যুর একসাথে)</b><span>এ পর্যন্ত সব ট্যুরের সব গেস্ট — নাম, ট্যুর, মোবাইল, বুকিং, জমা, বকেয়া (সার্চসহ)</span></span>›</button>
       <button class="listItem" id="rpIncome"><span class="ic2" style="background:#dcfce7">💹</span><span style="flex:1"><b>আয়-ব্যয়-লাভ রিপোর্ট</b><span>আয়, খরচ ও লাভ-ক্ষতির হিসাব</span></span>›</button>
       <button class="listItem" id="rpPayments"><span class="ic2" style="background:#e0e7ff">💳</span><span style="flex:1"><b>পেমেন্ট রিপোর্ট</b><span>তারিখ/ট্যুর অনুযায়ী পেমেন্ট তালিকা</span></span>›</button>
       <button class="listItem" id="rpDue"><span class="ic2" style="background:#fee2e2">⏳</span><span style="flex:1"><b>বকেয়া রিপোর্ট</b><span>কার কাছে কত বাকি — তালিকা ও CSV</span></span>›</button>
@@ -637,16 +655,9 @@ function seed(){
     ['সেন্টমার্টিন ট্যুর','স্পেশাল ট্যুর',5499,'13-15 Mar 2026',40,'বুকিং চলছে']
   ].map(function(t,i){return{id:uid()+i,name:t[0],category:t[1],price:t[2],date:t[3],totalSeats:t[4],status:t[5],destination:'',description:'',image:''}});
   tours.forEach(function(t){t.image=defaultImageFor(t)});
-  var cox=tours[1];
-  function G(name,mobile,seats,seatNums,paid,method){return{id:uid()+Math.random(),tourId:cox.id,name:name,mobile:mobile,seatCount:seats,seats:seatNums,service:'Regular Service',pickup:'সায়েদাবাদ',note:'',status:paid>0?'confirmed':'booked',payments:paid>0?[{id:uid(),amount:paid,method:method||'Cash',txn:'',date:'2025-11-25',note:'বুকিং'}]:[]}}
-  var guests=[G('রহিম উদ্দিন','01712345678',2,['A1','A2'],2000),G('আয়েশা আক্তার','01812345678',1,['A3'],1000),G('হাসান মাহমুদ','01912345678',3,['B1','B2','B3'],3000,'bKash'),G('ফাতেমা খানম','01612345678',2,['A4','A5'],2000),G('নাসির উদ্দিন','01512345678',1,['B4'],1000),G('রাকিব হোসেন','01712345678',2,['A6','A7'],2000)];
-  var expenses=[
-    {id:uid()+'e1',tourId:cox.id,category:'বাস ভাড়া',name:'বাস ভাড়া (ঢাকা–কক্সবাজার)',amount:45000,date:'2025-12-20',note:''},
-    {id:uid()+'e2',tourId:cox.id,category:'হোটেল',name:'হোটেল বুকিং (৩ রাত)',amount:30000,date:'2025-12-21',note:''},
-    {id:uid()+'e3',tourId:cox.id,category:'খাবার',name:'খাবারের খরচ',amount:18000,date:'2025-12-22',note:''}
-  ];
+  /* নতুন ডিভাইসে প্রথমবার: শুধু ১৪টি ট্যুর (ছবিসহ) থাকে — কোনো ডেমো গেস্ট/পেমেন্ট/খরচ নয়, সব হিসাব ০ থেকে শুরু */
   var owner={id:uid()+'own',name:'Delowar Hosain',mobile:'01850599232',role:'admin',active:true,photo:'',salt:'tmcownerseed7f3a9c',ph:'337dfc99-d6ddb2ef'};
-  return{users:[owner],tours:tours,guests:guests,expenses:expenses,notifications:[],settings:{name:'Tour Management Cloud (TMC)',tagline:'Travel • Manage • Grow',logo:'',appName:'',address:'',phone:'',email:'',bannerTourId:''},notif:true};
+  return{users:[owner],tours:tours,guests:[],expenses:[],notifications:[],settings:{name:'Tour Management Cloud (TMC)',tagline:'Travel • Manage • Grow',logo:'',appName:'',address:'',phone:'',email:'',bannerTourId:''},notif:true};
 }
 var DB;
 try{DB=JSON.parse(localStorage.getItem(LS_KEY))||null}catch(e){DB=null}
@@ -667,7 +678,7 @@ function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(DB))}catch(e){}}
   if(changed)save();
 })();
 var session=null;try{session=JSON.parse(localStorage.getItem(SES_KEY))}catch(e){}
-var curUser=null, curTourId=null, curGuestId=null, editTourId=null, editGuestId=null, editPayId=null, editExpenseId=null, tourFilter='সব', guestQuery='', returnTo='dashboard', csLogoDraft='', tfImgDraft='';
+var curUser=null, curTourId=null, curGuestId=null, editTourId=null, editGuestId=null, editPayId=null, editExpenseId=null, tourFilter='সব', guestQuery='', allGuestQuery='', allGuestsBack='dashboard', guestDetailBack='', returnTo='dashboard', csLogoDraft='', tfImgDraft='';
 function me(){if(!session)return null;var u=DB.users.find(function(x){return x.id===session.uid});return (u&&u.active)?u:null}
 function isOwner(){return curUser&&curUser.role==='admin'}
 function isMgr(){return curUser&&(curUser.role==='admin'||curUser.role==='manager')}
@@ -699,9 +710,9 @@ function updateBell(){var n=(DB.notifications||[]).filter(function(x){return !x.
 function brandLogoHTML(size){var s=DB.settings||{};if(s.logo&&s.logo.indexOf('data:')===0)return '<img src="'+s.logo+'" alt="" style="width:'+size+'px;height:'+size+'px;object-fit:contain">';if(s.logo)return '<span style="font-size:'+Math.round(size*.8)+'px;line-height:1">'+s.logo+'</span>';return '<span style="font-size:'+Math.round(size*.8)+'px;line-height:1">🏔️</span>'}
 function applyBrand(){var s=DB.settings||{};var nm=s.name||'Tour Management Cloud (TMC)';var bn=document.getElementById('brandName');if(bn)bn.textContent=nm;var bt=document.getElementById('brandTag');if(bt)bt.textContent=s.tagline||'Travel • Manage • Grow';var bl=document.getElementById('brandLogo');if(bl){if(s.logo&&s.logo.indexOf('data:')===0)bl.innerHTML='<img src="'+s.logo+'" alt="" style="width:110px;height:110px;object-fit:contain">';else if(s.logo)bl.innerHTML='<div style="font-size:84px;line-height:1.1">'+s.logo+'</div>';else bl.innerHTML=DEFAULT_LOGO}document.title=(s.appName||nm)}
 /* NAV */
-var TITLES={dashboard:'Dashboard',tours:'আমার ট্যুর সমূহ',tourDetail:'ট্যুর বিস্তারিত',guestForm:'নতুন গেস্ট এন্ট্রি',guestDetail:'গেস্টের বিস্তারিত',payForm:'পেমেন্ট এন্ট্রি',seats:'সিট ম্যানেজমেন্ট',accounts:'হিসাব',reports:'রিপোর্টস',profile:'প্রোফাইল',users:'ব্যবহারকারী ব্যবস্থাপনা',tourForm:'ট্যুর যোগ / এডিট',expenseForm:'খরচ এন্ট্রি',notifications:'নোটিফিকেশন সেন্টার',help:'সাহায্য ও সাপোর্ট',settings:'কোম্পানি সেটিংস'};
+var TITLES={dashboard:'Dashboard',tours:'আমার ট্যুর সমূহ',allGuests:'সব গেস্ট (সব ট্যুর)',tourDetail:'ট্যুর বিস্তারিত',guestForm:'নতুন গেস্ট এন্ট্রি',guestDetail:'গেস্টের বিস্তারিত',payForm:'পেমেন্ট এন্ট্রি',seats:'সিট ম্যানেজমেন্ট',accounts:'হিসাব',reports:'রিপোর্টস',profile:'প্রোফাইল',users:'ব্যবহারকারী ব্যবস্থাপনা',tourForm:'ট্যুর যোগ / এডিট',expenseForm:'খরচ এন্ট্রি',notifications:'নোটিফিকেশন সেন্টার',help:'সাহায্য ও সাপোর্ট',settings:'কোম্পানি সেটিংস'};
 var BACK={tourDetail:'tours',guestForm:'tourDetail',guestDetail:'tourDetail',payForm:'guestDetail',seats:'tourDetail',users:'profile',tourForm:'tours',expenseForm:'tourDetail',notifications:'dashboard',help:'profile',settings:'profile'};
-var NAVMAP={dashboard:'dashboard',tours:'tours',tourDetail:'tours',guestForm:'tours',guestDetail:'tours',payForm:'tours',seats:'tours',accounts:'accounts',reports:'reports',profile:'profile',users:'profile',tourForm:'tours',expenseForm:'tours',notifications:'dashboard',help:'profile',settings:'profile'};
+var NAVMAP={dashboard:'dashboard',tours:'tours',allGuests:'dashboard',tourDetail:'tours',guestForm:'tours',guestDetail:'tours',payForm:'tours',seats:'tours',accounts:'accounts',reports:'reports',profile:'profile',users:'profile',tourForm:'tours',expenseForm:'tours',notifications:'dashboard',help:'profile',settings:'profile'};
 var curView='dashboard';
 function show(v){
   /* রোল গার্ড — Staff সেটিংস/ইউজার/ট্যুর-ফর্মে ঢুকতে পারবে না, ইউজার ম্যানেজমেন্ট শুধু Owner */
@@ -713,16 +724,22 @@ function show(v){
   var el=document.getElementById('v-'+v);if(el)el.classList.add('active');
   var t=tourById(curTourId);
   document.getElementById('topTitle').textContent=(v==='tourDetail'&&t)?t.name:(TITLES[v]||'TMC');
-  document.getElementById('backBtn').style.display=BACK[v]?'flex':'none';
+  document.getElementById('backBtn').style.display=(BACK[v]||v==='allGuests')?'flex':'none';
   document.querySelectorAll('#bottomNav button').forEach(function(b){b.classList.toggle('on',b.dataset.nav===NAVMAP[v])});
   document.getElementById('fabBtn').style.display=(v==='tours'&&isMgr())?'flex':'none';
   window.scrollTo(0,0);
   updateBell();
-  if(v==='dashboard')renderDash();if(v==='tours')renderTours();if(v==='tourDetail')renderTourDetail();if(v==='accounts')renderAccounts();if(v==='profile')renderProfile();if(v==='users')renderUsers();if(v==='seats')renderSeats();if(v==='notifications')renderNotifications();if(v==='reports')renderReports();
+  if(v==='dashboard')renderDash();if(v==='tours')renderTours();if(v==='allGuests')renderAllGuests();if(v==='tourDetail')renderTourDetail();if(v==='accounts')renderAccounts();if(v==='profile')renderProfile();if(v==='users')renderUsers();if(v==='seats')renderSeats();if(v==='notifications')renderNotifications();if(v==='reports')renderReports();
 }
-document.getElementById('backBtn').addEventListener('click',function(){show(BACK[curView]||'dashboard')});
+document.getElementById('backBtn').addEventListener('click',function(){if(curView==='allGuests'){show(allGuestsBack||'dashboard');return}if(curView==='guestDetail'&&guestDetailBack==='allGuests'){guestDetailBack='';show('allGuests');return}show(BACK[curView]||'dashboard')});
 document.querySelectorAll('#bottomNav button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.nav)})});
 document.getElementById('seeAllTours').addEventListener('click',function(){show('tours')});
+/* ড্যাশবোর্ড কার্ড ক্লিক — Total Tours → সব ট্যুর, Total Guests → সব গেস্ট, Collected/Pending → হিসাব, আয়-ব্যয় সারাংশ → রিপোর্ট */
+document.getElementById('cardTours').addEventListener('click',function(){tourFilter='সব';show('tours')});
+document.getElementById('cardGuests').addEventListener('click',function(){allGuestsBack='dashboard';show('allGuests')});
+document.getElementById('cardCollected').addEventListener('click',function(){show('accounts')});
+document.getElementById('cardPending').addEventListener('click',function(){show('accounts')});
+document.getElementById('dashFin').addEventListener('click',function(){show('reports')});
 document.getElementById('bellBtn').addEventListener('click',function(){show('notifications')});
 document.getElementById('hdrAvatar').addEventListener('click',function(){show('profile')});
 /* লগইন সবসময় সরাসরি দেখায় — সিডে Owner অ্যাকাউন্ট (Delowar Hosain) আগে থেকেই তৈরি থাকে, কোনো "প্রথমবার সেটআপ" ধাপ নেই */
@@ -750,7 +767,7 @@ function gStatusBadge(g){if(g.status==='cancelled')return '<span class="badge bC
 function tourRowHTML(t,i){var g=liveGuestsOf(t.id).length;var im=tourImg(t);var th=im?'<span class="thumb" style="background:'+COLORS[i%COLORS.length]+'">'+EMOJIS[i%EMOJIS.length]+'<img src="'+esc(im)+'" alt="'+esc(t.name)+'" loading="lazy" onerror="this.remove()"></span>':'<span class="thumb" style="background:'+COLORS[i%COLORS.length]+'">'+EMOJIS[i%EMOJIS.length]+'</span>';return '<button class="tourRow" data-tour="'+t.id+'">'+th+'<span class="tt"><b>'+esc(t.name)+'</b><span>📅 '+esc(t.date||'—')+' • '+fmt(t.price)+'/জন</span><span>👥 '+g+' Guests • 🪑 '+t.totalSeats+' সিট</span></span>'+statusBadge(t.status)+'<span style="color:#94a3b8;font-size:20px">›</span></button>'}
 function bindTourRows(scope){scope.querySelectorAll('[data-tour]').forEach(function(b){b.addEventListener('click',function(){curTourId=b.dataset.tour;show('tourDetail')})})}
 function renderDash(){var s=allStats();document.getElementById('stTours').textContent=s.tours;document.getElementById('stGuests').textContent=s.guests;document.getElementById('stCollected').textContent=fmt(s.collected);document.getElementById('stPending').textContent=fmt(s.pending);
-document.getElementById('dashFin').innerHTML='<div class="finGrid"><div class="fb"><span>💰 মোট আয় (জমা)</span><b style="color:#16a34a">'+fmt(s.collected)+'</b></div><div class="fb"><span>💸 মোট খরচ</span><b style="color:#d97706">'+fmt(s.expense)+'</b></div><div class="fb"><span>'+(s.profit>=0?'📈 লাভ':'📉 ক্ষতি')+'</span><b style="color:'+(s.profit>=0?'#0b4fd6':'#dc2626')+'">'+fmt(Math.abs(s.profit))+'</b></div></div><p style="font-size:12.5px;color:#64748b;margin:10px 0 0;text-align:center">লাভ-ক্ষতি = মোট জমা − মোট খরচ (সব ট্যুর মিলিয়ে, স্বয়ংক্রিয় হিসাব)</p>';
+document.getElementById('dashFin').innerHTML='<div class="finGrid"><div class="fb"><span>💰 মোট আয় (জমা)</span><b style="color:#16a34a">'+fmt(s.collected)+'</b></div><div class="fb"><span>💸 মোট খরচ</span><b style="color:#d97706">'+fmt(s.expense)+'</b></div><div class="fb"><span>'+(s.profit>=0?'📈 লাভ':'📉 ক্ষতি')+'</span><b style="color:'+(s.profit>=0?'#0b4fd6':'#dc2626')+'">'+fmt(Math.abs(s.profit))+'</b></div></div><p style="font-size:12.5px;color:#64748b;margin:10px 0 0;text-align:center">লাভ-ক্ষতি = মোট জমা − মোট খরচ (সব ট্যুর মিলিয়ে, স্বয়ংক্রিয় হিসাব)<br><span style="color:#0b4fd6;font-weight:700">📊 বিস্তারিত রিপোর্ট দেখতে ট্যাপ করুন ›</span></p>';
 var bst=(DB.settings||{}).bannerTourId;var feat=bst?tourById(bst):null;if(!feat){var ups0=upcomingTours();feat=ups0[0]||DB.tours.find(function(t){return t.status==='চলমান'})||DB.tours[0]}var hero=document.getElementById('heroTour');
 if(feat){var fim=tourImg(feat);hero.style.backgroundImage=fim?('url("'+fim.replace(/"/g,'')+'")'):'';hero.innerHTML='<span class="heroFeat">⭐ ফিচার্ড ট্যুর</span><div class="heroIn"><h2>'+esc(feat.name)+'</h2><p>📅 '+esc(feat.date||'')+' • '+fmt(feat.price)+'/জন • 👥 '+liveGuestsOf(feat.id).length+' Guests</p></div>';hero.onclick=function(){curTourId=feat.id;show('tourDetail')}}
 else{hero.style.backgroundImage='';hero.innerHTML='<div class="heroIn"><h2>কোনো ট্যুর নেই</h2><p>নতুন ট্যুর যোগ করলে এখানে ফিচার্ড ব্যানার দেখা যাবে</p></div>';hero.onclick=null}
@@ -765,6 +782,20 @@ qel.querySelectorAll('[data-qa]').forEach(function(b){b.addEventListener('click'
 /* TOURS */
 function renderChips(){var cats=['সব','চলমান','বুকিং চলছে','সম্পন্ন','খালি','বাতিল'];document.getElementById('tourChips').innerHTML=cats.map(function(c){var n=c==='সব'?DB.tours.length:DB.tours.filter(function(t){return t.status===c}).length;return '<button class="chip'+(tourFilter===c?' on':'')+'" data-f="'+c+'">'+c+' ('+n+')</button>'}).join('');document.querySelectorAll('#tourChips .chip').forEach(function(ch){ch.addEventListener('click',function(){tourFilter=ch.dataset.f;renderTours()})})}
 function renderTours(){renderChips();var list=DB.tours.filter(function(t){return tourFilter==='সব'||t.status===tourFilter});var el=document.getElementById('tourList');el.innerHTML=list.map(function(t){return tourRowHTML(t,DB.tours.indexOf(t))}).join('')||'<div class="empty">এই ফিল্টারে কোনো ট্যুর নেই। + বাটনে নতুন ট্যুর যোগ করুন।</div>';bindTourRows(el)}
+/* সব গেস্ট — এ পর্যন্ত সব ট্যুরের সব গেস্ট একসাথে (নাম, ট্যুর, মোবাইল, বুকিং, জমা, বকেয়া + সার্চ) */
+function renderAllGuests(){
+  var rows=[];DB.tours.forEach(function(t){liveGuestsOf(t.id).forEach(function(g){rows.push({t:t,g:g})})});
+  var totB=0,totP=0,totD=0;rows.forEach(function(x){totB+=totalOf(x.g);totP+=paidOf(x.g);totD+=dueOf(x.g)});
+  document.getElementById('allGuestSummary').innerHTML='<div class="kv" style="border:none;padding-top:0"><b style="font-size:15.5px">👥 মোট গেস্ট: '+rows.length+' জন</b><span style="color:#64748b;font-size:13px">'+DB.tours.length+'টি ট্যুর মিলিয়ে</span></div><div class="agMeta"><div class="fb"><span>🎟️ মোট বুকিং টাকা</span><b>'+fmt(totB)+'</b></div><div class="fb"><span>💰 মোট জমা</span><b style="color:#16a34a">'+fmt(totP)+'</b></div><div class="fb"><span>⏳ মোট বকেয়া</span><b style="color:#dc2626">'+fmt(totD)+'</b></div></div>';
+  var q=(allGuestQuery||'').trim().toLowerCase();
+  var list=rows.filter(function(x){return !q||x.g.name.toLowerCase().includes(q)||String(x.g.mobile).includes(q)||x.t.name.toLowerCase().includes(q)});
+  var el=document.getElementById('allGuestList');
+  if(!rows.length){el.innerHTML='<div class="empty">এখনো কোনো গেস্ট যোগ হয়নি। কোনো ট্যুরে ঢুকে "+ গেস্ট" বাটনে গেস্ট যোগ করলে এখানে সব ট্যুরের গেস্ট একসাথে দেখা যাবে।</div>';return}
+  if(!list.length){el.innerHTML='<div class="empty">"'+esc(allGuestQuery)+'" দিয়ে কোনো গেস্ট পাওয়া যায়নি — অন্য নাম/নম্বর দিয়ে খুঁজুন।</div>';return}
+  el.innerHTML='<p style="font-size:13px;color:#64748b;margin:2px 2px 10px">'+list.length+' জন গেস্ট দেখাচ্ছে — যেকোনো গেস্টে ট্যাপ করলে তার বিস্তারিত ও পেমেন্ট হিসাব খুলবে।</p>'+list.map(function(x){var g=x.g,due=dueOf(g);return '<button class="listItem" data-ag="'+g.id+'" style="display:block"><span style="display:flex;align-items:center;gap:8px"><b style="font-size:15.5px;flex:1;min-width:0">'+esc(g.name)+'</b>'+gStatusBadge(g)+'</span><span style="display:block;color:#475569;font-size:13px;margin-top:3px">🚌 '+esc(x.t.name)+' • 📅 '+esc(x.t.date||'—')+'</span><span style="display:block;color:#64748b;font-size:13px;margin-top:1px">📱 '+esc(g.mobile)+' • 🪑 '+g.seatCount+' সিট'+((g.seats&&g.seats.length)?' ('+esc(g.seats.join(', '))+')':'')+'</span><span class="agMeta"><span class="fb"><span>বুকিং টাকা</span><b>'+fmt(totalOf(g))+'</b></span><span class="fb"><span>জমা</span><b style="color:#16a34a">'+fmt(paidOf(g))+'</b></span><span class="fb"><span>বকেয়া</span><b style="color:'+(due>0?'#dc2626':'#16a34a')+'">'+fmt(due)+'</b></span></span></button>'}).join('');
+  el.querySelectorAll('[data-ag]').forEach(function(b){b.addEventListener('click',function(){var g=guestById(b.dataset.ag);if(!g)return;curGuestId=g.id;curTourId=g.tourId;guestDetailBack='allGuests';renderGuestDetail();show('guestDetail')})});
+}
+document.getElementById('allGuestSearch').addEventListener('input',function(e){allGuestQuery=e.target.value;renderAllGuests()});
 document.getElementById('fabBtn').addEventListener('click',function(){if(!isMgr())return toast('নতুন ট্যুর শুধু Owner/Manager যোগ করতে পারবেন');editTourId=null;tfReset();show('tourForm')});
 function tfReset(){document.getElementById('tfName').value='';document.getElementById('tfPrice').value='';document.getElementById('tfDate').value='';document.getElementById('tfSeats').value=40;document.getElementById('tfCat').value='ডে ট্যুর';document.getElementById('tfStatus').value='বুকিং চলছে';document.getElementById('tfDest').value='';document.getElementById('tfDesc').value='';tfImgDraft='';document.getElementById('tfImgUrl').value='';renderTfImgPrev()}
 function renderTfImgPrev(){var el=document.getElementById('tfImgPrev');if(!el)return;el.innerHTML=tfImgDraft?'<img src="'+esc(tfImgDraft)+'" alt="ট্যুরের ছবি">':'<div style="padding:20px 10px">🖼️ এখনো কোনো ছবি নেই — লিংক দিন, আপলোড করুন, অথবা "জায়গা অনুযায়ী অটো ছবি" চাপুন</div>'}
@@ -782,7 +813,7 @@ document.getElementById('tdStats').innerHTML='<div class="statCard cBlue"><div c
 document.getElementById('tdFin').innerHTML='<div class="finGrid"><div class="fb"><span>💰 জমা</span><b style="color:#16a34a">'+fmt(col)+'</b></div><div class="fb"><span>💸 মোট খরচ</span><b style="color:#d97706">'+fmt(exp)+'</b></div><div class="fb"><span>'+(profit>=0?'📈 লাভ':'📉 ক্ষতি')+'</span><b style="color:'+(profit>=0?'#0b4fd6':'#dc2626')+'">'+fmt(Math.abs(profit))+'</b></div></div>';
 var q=guestQuery.toLowerCase();var all=guestsOf(t.id);var rows=all.filter(function(g){return !q||g.name.toLowerCase().includes(q)||g.mobile.includes(q)});
 document.getElementById('guestTable').innerHTML=rows.map(function(g){var canc=g.status==='cancelled';return '<tr'+(canc?' style="opacity:.55"':'')+'><td><b>'+esc(g.name)+'</b><br><span style="color:#64748b;font-size:12px">'+esc(g.mobile)+'</span></td><td>'+(canc?'—':g.seatCount)+'</td><td>'+paidOf(g).toLocaleString('en-IN')+'</td><td style="color:'+(dueOf(g)>0?'#dc2626':'#16a34a')+';font-weight:700">'+(canc?'—':dueOf(g).toLocaleString('en-IN'))+'</td><td>'+gStatusBadge(g)+'</td><td style="white-space:nowrap"><a href="tel:'+esc(g.mobile)+'"><button class="miniBtn">📞</button></a> <button class="miniBtn" data-guest="'+g.id+'">›</button></td></tr>'}).join('')||'<tr><td colspan="6" class="empty">কোনো গেস্ট নেই — + গেস্ট বাটনে যোগ করুন</td></tr>';
-document.querySelectorAll('#guestTable [data-guest]').forEach(function(b){b.addEventListener('click',function(){curGuestId=b.dataset.guest;renderGuestDetail();show('guestDetail')})});
+document.querySelectorAll('#guestTable [data-guest]').forEach(function(b){b.addEventListener('click',function(){curGuestId=b.dataset.guest;guestDetailBack='';renderGuestDetail();show('guestDetail')})});
 document.getElementById('editTourBtn').style.display=isMgr()?'':'none';document.getElementById('delTourBtn').style.display=isMgr()?'':'none';document.getElementById('addExpBtn').style.display=isMgr()?'':'none';
 renderExpList()}
 function renderExpList(){var exps=expensesOf(curTourId);var el=document.getElementById('expList');if(!exps.length){el.innerHTML='<div class="empty">এই ট্যুরে কোনো খরচ যোগ হয়নি</div>';return}
@@ -805,7 +836,7 @@ document.getElementById('gfSave').addEventListener('click',function(){var name=d
 var cf=seatConflict(curTourId,seats,editGuestId);if(cf)return toast('❌ সিট '+cf.seats.join(', ')+' ইতিমধ্যে "'+cf.by[cf.seats[0]]+'"-এর বুকড — অন্য সিট বাছুন');
 var seatCount=Math.max(Number(document.getElementById('gfSeatCount').value)||0,seats.length,1);
 var data={name:name,mobile:mobile,seatCount:seatCount,seats:seats,service:document.getElementById('gfService').value,pickup:document.getElementById('gfPickup').value.trim(),note:document.getElementById('gfNote').value.trim(),status:document.getElementById('gfStatus').value};
-if(editGuestId){var g=guestById(editGuestId);Object.assign(g,data);save();toast('✅ গেস্ট আপডেট হয়েছে');curGuestId=g.id;renderGuestDetail();show('guestDetail');editGuestId=null;return}
+if(editGuestId){var g=guestById(editGuestId);Object.assign(g,data);save();toast('✅ গেস্ট আপডেট হয়েছে');curGuestId=g.id;guestDetailBack='';renderGuestDetail();show('guestDetail');editGuestId=null;return}
 var ng=Object.assign({id:uid(),tourId:curTourId,payments:booking>0?[{id:uid(),amount:booking,method:'Cash',txn:'',date:todayStr(),note:'বুকিং মানি'}]:[]},data);
 DB.guests.push(ng);save();var tt=tourById(curTourId);pushNotif('booking','নতুন বুকিং: '+name+' — '+(tt?tt.name:'')+' ('+seatCount+' সিট)');toast('✅ গেস্ট যোগ হয়েছে');show('tourDetail')});
 /* RECEIPTS */
@@ -844,13 +875,13 @@ document.getElementById('gdDelete').addEventListener('click',function(){if(!isMg
 document.getElementById('pfSave').addEventListener('click',function(){var amt=Number(document.getElementById('pfAmount').value);if(!(amt>0))return toast('সঠিক পরিমাণ দিন');var g=guestById(curGuestId);g.payments=g.payments||[];var data={amount:amt,method:document.getElementById('pfMethod').value,txn:document.getElementById('pfTxn').value.trim(),date:document.getElementById('pfDate').value||todayStr(),note:document.getElementById('pfNote').value.trim()};
 if(editPayId){var p=g.payments.find(function(x){return x.id===editPayId});if(p)Object.assign(p,data);editPayId=null;save();toast('✅ পেমেন্ট আপডেট হয়েছে')}
 else{data.id=uid();g.payments.push(data);save();pushNotif('payment','নতুন পেমেন্ট: '+fmt(amt)+' — '+g.name+' ('+data.method+')');toast('✅ পেমেন্ট সেভ হয়েছে')}
-renderGuestDetail();show('guestDetail')});
+guestDetailBack='';renderGuestDetail();show('guestDetail')});
 /* SEATS */
 function seatMap(){var map={};liveGuestsOf(curTourId).forEach(function(g){(g.seats||[]).forEach(function(s){map[String(s).toUpperCase()]={g:g,conf:g.status==='confirmed'}})});return map}
 function renderSeats(){var t=tourById(curTourId);if(!t)return;document.getElementById('busLabel').textContent=esc(t.name)+' • বাস - ১';var map=seatMap();var rows='ABCDEFGHIJ'.split(''),html='',booked=0,total=t.totalSeats;var perRow=10,count=0;
 for(var r=0;r<rows.length&&count<total;r++){for(var i=1;i<=perRow&&count<total;i++){var code=rows[r]+i;count++;var info=map[code];var cls=info?(info.conf?'conf':'booked'):'free';if(info)booked++;html+='<button class="seat '+cls+'" data-seat="'+code+'">'+code+'</button>'}}
 document.getElementById('seatGrid').innerHTML=html;document.getElementById('seatCountTxt').textContent='বুকড: '+booked+' | খালি: '+(total-booked)+' | মোট: '+total;
-document.querySelectorAll('#seatGrid .seat').forEach(function(b){b.addEventListener('click',function(){var code=b.dataset.seat;var info=seatMap()[code];if(info){curGuestId=info.g.id;renderGuestDetail();show('guestDetail')}else{var inp=document.getElementById('gfSeats');var cur=inp.value.split(',').map(function(s){return s.trim()}).filter(Boolean);if(!cur.includes(code))cur.push(code);if(curView!=='guestForm'){editGuestId=null;gfReset();inp=document.getElementById('gfSeats')}document.getElementById('gfSeats').value=cur.join(', ');document.getElementById('gfSeatCount').value=Math.max(cur.length,1);show('guestForm');toast('সিট '+code+' বাছাই হয়েছে')}})})}
+document.querySelectorAll('#seatGrid .seat').forEach(function(b){b.addEventListener('click',function(){var code=b.dataset.seat;var info=seatMap()[code];if(info){curGuestId=info.g.id;guestDetailBack='';renderGuestDetail();show('guestDetail')}else{var inp=document.getElementById('gfSeats');var cur=inp.value.split(',').map(function(s){return s.trim()}).filter(Boolean);if(!cur.includes(code))cur.push(code);if(curView!=='guestForm'){editGuestId=null;gfReset();inp=document.getElementById('gfSeats')}document.getElementById('gfSeats').value=cur.join(', ');document.getElementById('gfSeatCount').value=Math.max(cur.length,1);show('guestForm');toast('সিট '+code+' বাছাই হয়েছে')}})})}
 /* ACCOUNTS */
 function renderAccounts(){var s=allStats();document.getElementById('acCollected').textContent=fmt(s.collected);document.getElementById('acPending').textContent=fmt(s.pending);document.getElementById('acGuests').textContent=s.guests;document.getElementById('acTotal').textContent=fmt(s.total);document.getElementById('acExpense').textContent=fmt(s.expense);var pf=document.getElementById('acProfit');pf.textContent=(s.profit<0?'− ':'')+fmt(Math.abs(s.profit));
 document.getElementById('acTourList').innerHTML=DB.tours.map(function(t){var gs=liveGuestsOf(t.id),c=gs.reduce(function(a,g){return a+paidOf(g)},0),d=gs.reduce(function(a,g){return a+dueOf(g)},0),e=expTotalOf(t.id),pr=c-e;return '<div class="card"><div class="kv" style="border:none"><b>'+esc(t.name)+'</b><span>'+gs.length+' গেস্ট</span></div><div class="kv"><span>জমা</span><b style="color:#16a34a">'+fmt(c)+'</b></div><div class="kv"><span>বাকি</span><b style="color:#dc2626">'+fmt(d)+'</b></div><div class="kv"><span>খরচ</span><b style="color:#d97706">'+fmt(e)+'</b></div><div class="kv" style="border:none"><span>'+(pr>=0?'লাভ':'ক্ষতি')+' (জমা − খরচ)</span><b style="color:'+(pr>=0?'#0b4fd6':'#dc2626')+'">'+fmt(Math.abs(pr))+'</b></div></div>'}).join('');
@@ -864,7 +895,7 @@ var dues=[];DB.tours.forEach(function(t){liveGuestsOf(t.id).forEach(function(g){
 document.getElementById('ntDues').innerHTML=dues.length?dues.slice(0,12).map(function(x){return '<button class="listItem" data-ng="'+x.g.id+'"><span class="ic2" style="background:#fee2e2">⏳</span><span style="flex:1"><b>'+esc(x.g.name)+'</b><span>'+esc(x.t.name)+' • '+esc(x.g.mobile)+'</span></span><b style="color:#dc2626">'+fmt(dueOf(x.g))+'</b></button>'}).join(''):'<div class="empty">কারো বকেয়া নেই 🎉</div>';
 var ups=upcomingTours();
 document.getElementById('ntTours').innerHTML=ups.length?ups.map(function(t){return '<button class="listItem" data-nt="'+t.id+'"><span class="ic2" style="background:#dbeafe">🚌</span><span style="flex:1"><b>'+esc(t.name)+'</b><span>📅 '+esc(t.date||'—')+' • '+liveGuestsOf(t.id).length+' গেস্ট</span></span>'+statusBadge(t.status)+'</button>'}).join(''):'<div class="empty">আগামী ৩০ দিনে কোনো আসন্ন ট্যুর নেই</div>';
-document.querySelectorAll('[data-ng]').forEach(function(b){b.addEventListener('click',function(){curGuestId=b.dataset.ng;var g=guestById(curGuestId);if(g)curTourId=g.tourId;renderGuestDetail();show('guestDetail')})});
+document.querySelectorAll('[data-ng]').forEach(function(b){b.addEventListener('click',function(){curGuestId=b.dataset.ng;var g=guestById(curGuestId);if(g)curTourId=g.tourId;guestDetailBack='';renderGuestDetail();show('guestDetail')})});
 document.querySelectorAll('[data-nt]').forEach(function(b){b.addEventListener('click',function(){curTourId=b.dataset.nt;show('tourDetail')})});
 (DB.notifications||[]).forEach(function(n){n.read=true});save();updateBell()}
 /* REPORTS */
@@ -877,6 +908,7 @@ function guestCSV(tours){var lines=['Tour,Guest,Mobile,Seats,Seat Numbers,Total,
 function rpGuestRows(f){var rows=[];rpTours(f).forEach(function(t){liveGuestsOf(t.id).forEach(function(g){rows.push({t:t,g:g})})});return rows}
 function guestListDoc(rows){var s=DB.settings||{};var trs=rows.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(x.t.name)+'</td><td>'+esc(x.g.name)+'</td><td>'+esc(x.g.mobile)+'</td><td>'+esc((x.g.seats||[]).join(', ')||'—')+'</td><td>'+totalOf(x.g).toLocaleString('en-IN')+'</td><td>'+paidOf(x.g).toLocaleString('en-IN')+'</td><td>'+dueOf(x.g).toLocaleString('en-IN')+'</td></tr>'}).join('');var tp=rows.reduce(function(a,x){return a+paidOf(x.g)},0),td2=rows.reduce(function(a,x){return a+dueOf(x.g)},0);return '<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>Guest List</title><style>body{font-family:sans-serif;margin:24px;color:#0f1f3d}h2{margin:0 0 2px}.sub{color:#64748b;font-size:13px;margin:0 0 14px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #cbd5e1;padding:6px;font-size:12px;text-align:left}.tot{margin-top:12px;font-size:14px}@media print{body{margin:8px}}</style></head><body><h2>'+esc(s.name||'Tour Management Cloud (TMC)')+' — গেস্ট লিস্ট</h2><p class="sub">'+esc(s.tagline||'')+(s.address?' • '+esc(s.address):'')+((s.phone||s.email)?' • '+esc([s.phone,s.email].filter(Boolean).join(' • ')):'')+'<br>তৈরি: '+new Date().toLocaleString()+' • মোট গেস্ট: '+rows.length+' জন</p><table><tr><th>#</th><th>Tour</th><th>Guest</th><th>Mobile</th><th>Seats</th><th>Total (৳)</th><th>Paid (৳)</th><th>Due (৳)</th></tr>'+trs+'</table><p class="tot"><b>মোট জমা: ৳ '+tp.toLocaleString('en-IN')+' • মোট বাকি: ৳ '+td2.toLocaleString('en-IN')+'</b></p><p class="sub">প্রিন্ট ডায়ালগে "Save as PDF" বেছে নিলে PDF ফাইল সেভ হবে।</p></body></html>'}
 function previewGuestList(mode){var f=rpF();var rows=rpGuestRows(f);var tp=rows.reduce(function(a,x){return a+paidOf(x.g)},0),td2=rows.reduce(function(a,x){return a+dueOf(x.g)},0);var tbl=rows.length?'<div style="overflow-x:auto"><table class="pvTable"><thead><tr><th>গেস্ট</th><th>ট্যুর</th><th>সিট</th><th>জমা</th><th>বাকি</th></tr></thead><tbody>'+rows.map(function(x){return '<tr><td><b>'+esc(x.g.name)+'</b><br><span style="color:#64748b">'+esc(x.g.mobile)+'</span></td><td>'+esc(x.t.name)+'</td><td>'+esc((x.g.seats||[]).join(', ')||'—')+'</td><td>'+paidOf(x.g).toLocaleString('en-IN')+'</td><td style="color:'+(dueOf(x.g)>0?'#dc2626':'#16a34a')+';font-weight:700">'+dueOf(x.g).toLocaleString('en-IN')+'</td></tr>'}).join('')+'</tbody></table></div><div class="kv" style="margin-top:8px"><span>মোট জমা</span><b style="color:#16a34a">'+fmt(tp)+'</b></div><div class="kv" style="border:none"><span>মোট বাকি</span><b style="color:#dc2626">'+fmt(td2)+'</b></div>':'<div class="empty">এই ফিল্টারে কোনো গেস্ট নেই</div>';openSheet('<h3>'+(mode==='pdf'?'📄 গেস্ট লিস্ট (PDF) — প্রিভিউ':'📗 গেস্ট লিস্ট (Excel) — প্রিভিউ')+'</h3><p style="font-size:13px;color:#64748b;margin:0 0 10px">'+rows.length+' জন গেস্ট'+(f.tour&&rows.length?' • '+esc(rows[0].t.name):'')+' — নিচে দেখে নিন, ঠিক থাকলে ডাউনলোড/প্রিন্ট করুন।</p>'+tbl+(rows.length?'<button class="btnPrimary" id="glDl" style="margin-top:12px">'+(mode==='pdf'?'🖨️ প্রিন্ট / PDF হিসেবে সেভ করুন':'⬇️ Excel (CSV) ডাউনলোড করুন')+'</button>':'')+'<button class="linkBtn" onclick="closeSheet()">বন্ধ করুন</button>');var b=document.getElementById('glDl');if(b)b.addEventListener('click',function(){if(mode==='pdf'){openPrintDoc(guestListDoc(rows),'TMC-Guest-List.html')}else{download('TMC-Guest-List.csv',guestCSV(rpTours(f)),'text/csv;charset=utf-8');toast('✅ Excel (CSV) ডাউনলোড হয়েছে')}})}
+document.getElementById('rpAllGuests').addEventListener('click',function(){allGuestsBack='reports';show('allGuests')});
 document.getElementById('rpExcel').addEventListener('click',function(){previewGuestList('excel')});
 document.getElementById('rpPdf').addEventListener('click',function(){previewGuestList('pdf')});
 document.getElementById('rpSummary').addEventListener('click',function(){var f=rpF();var ts=rpTours(f);var guests=0,col=0,tot=0;ts.forEach(function(t){liveGuestsOf(t.id).forEach(function(g){guests++;col+=paidOf(g);tot+=totalOf(g)})});reportCard('<h3 style="margin-top:0">📊 ট্যুর সারাংশ রিপোর্ট'+(f.tour?' — '+esc(ts[0].name):'')+'</h3><div class="kv"><span>ট্যুর সংখ্যা</span><b>'+ts.length+'</b></div><div class="kv"><span>মোট গেস্ট</span><b>'+guests+'</b></div><div class="kv"><span>মোট বুকিং মূল্য</span><b>'+fmt(tot)+'</b></div><div class="kv"><span>মোট জমা</span><b style="color:#16a34a">'+fmt(col)+'</b></div><div class="kv" style="border:none"><span>মোট বাকি</span><b style="color:#dc2626">'+fmt(Math.max(0,tot-col))+'</b></div>')});
