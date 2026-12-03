@@ -117,7 +117,13 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th{color:var(--mut);f
 .payRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid #f1f5f9;font-size:14px}
 .payActs{display:flex;gap:6px;flex:none}
 .payActs button{width:34px;height:34px;min-height:34px;border-radius:8px;background:#f1f5f9;font-size:14px}
-.seatGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.seatGrid,.gfSeatGrid{display:block;max-width:380px;margin-left:auto;margin-right:auto;background:linear-gradient(180deg,#fbfdff,#edf2f8);border:2px solid #b6c6da;border-radius:30px 30px 16px 16px;padding:12px 12px 14px;box-shadow:inset 0 1px 0 #fff,0 2px 8px rgba(15,31,61,.07)}
+.busFront{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px 9px;margin-bottom:10px;border-bottom:2px dashed #b6c6da;font-size:12px;font-weight:700;color:#475569}
+.busDriver{display:flex;align-items:center;gap:5px;color:#334155}
+.busRow{display:grid;grid-template-columns:1fr 1fr .45fr 1fr 1fr;gap:7px;margin-bottom:7px}
+.busRow .seat{min-height:46px}
+.busAisle{border-radius:8px;background:repeating-linear-gradient(180deg,#d7e1ee 0 7px,#edf2f8 7px 14px)}
+.busBenchLbl{text-align:center;font-size:11.5px;font-weight:700;color:#64748b;margin:3px 0 5px}
 .seat{border-radius:10px;min-height:48px;font-weight:700;font-size:14px;border:2px solid transparent}
 .seat.free{background:#dcfce7;color:#15803d}.seat.booked{background:#2563eb;color:#fff}.seat.conf{background:#fef3c7;color:#92400e;border-color:#f59e0b}.seat.held{background:#ede9fe;color:#6d28d9;border-color:#8b5cf6;border-style:dashed}
 .seat:active{transform:scale(.96)}
@@ -125,9 +131,8 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th{color:var(--mut);f
 .seat.pickSel{background:#0b4fd6;color:#fff;border-color:#083ea8;box-shadow:0 0 0 3px rgba(11,79,214,.28)}
 .seat.oth{background:#bfdbfe;color:#1e40af}
 .seat:disabled{opacity:.6;cursor:not-allowed}
-.gfSeatGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:6px}
+.gfSeatGrid{margin-top:6px}
 .gfSeatGrid .seat{min-height:42px;font-size:13px}
-@media(min-width:900px){.gfSeatGrid{grid-template-columns:repeat(10,1fr)}}
 .seatTotalLine{background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;margin-bottom:12px;line-height:1.55}
 .tfSeatChips{display:flex;gap:8px;margin-top:8px}
 .tfSeatChips button{flex:1;border:1.5px solid #c9d9f6;background:#fff;color:#0b4fd6;border-radius:10px;font-weight:700;min-height:40px}
@@ -252,7 +257,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #8db8ff;outline-offset:2p
   #tourList,#recentTours,#upcomingList{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   #tourList .tourRow,#recentTours .tourRow,#upcomingList .tourRow{margin-bottom:0}
   .formCard{max-width:700px}
-  .seatGrid{grid-template-columns:repeat(10,1fr)}
+  .seatGrid{max-width:400px}
   .modal{align-items:center}
   .sheet{border-radius:18px;max-width:560px;margin:20px}
   .toast{bottom:30px}
@@ -274,7 +279,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #8db8ff;outline-offset:2p
   .statGrid{grid-template-columns:repeat(4,1fr)}
   #tourList,#recentTours,#upcomingList{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   #tourList .tourRow,#recentTours .tourRow,#upcomingList .tourRow{margin-bottom:0}
-  .seatGrid{grid-template-columns:repeat(10,1fr)}
+  .seatGrid{max-width:400px}
   .formCard{max-width:680px;margin-left:auto;margin-right:auto}
 }
 @media(max-width:420px){
@@ -685,7 +690,22 @@ function locNum(n){return convDigits(Number(n||0).toLocaleString('en-IN'))}
 /* বাংলা ডিজিট (০-৯) → ইংরেজি ডিজিট (0-9): মোবাইল/সিট/টাকার ঘরে বাংলা সংখ্যা লিখলেও যেন ভ্যালিডেশন কখনো মিথ্যা এরর না দেয় */
 function bn2en(s){return String(s==null?'':s).replace(/[০-৯]/g,function(d){return String(BN_DIGITS.indexOf(d))})}
 function numVal(v){var n=Number(bn2en(String(v==null?'':v)).replace(/[^0-9.]/g,''));return isNaN(n)?0:n}
-function seatCodesFor(t){var rows='ABCDEFGHIJ'.split(''),out=[],total=Math.max(1,Number(t&&t.totalSeats)||40),count=0;for(var r=0;r<rows.length&&count<total;r++){for(var i=1;i<=10&&count<total;i++){out.push(rows[r]+i);count++}}return out}
+/* আসল বাস লেআউট: প্রতি সারিতে বামে ২ সিট + মাঝখানে আইল (হাঁটার জায়গা) + ডানে ২ সিট; শেষ (পেছনের) সারি পুরো প্রস্থ জুড়ে টানা বেঞ্চ — সর্বোচ্চ ৫ সিট, মাঝখানে ফাঁকা নেই।
+   যেমন ৪৫ সিট = ১০ সারি × ৪ + শেষ সারি ৫। সিট কোড: সারির অক্ষর + নম্বর (সাধারণ সারিতে বাম ১,২ — ডান ৩,৪; বেঞ্চে ১..৫)। */
+function seatLayoutFor(t){var total=Math.max(1,Number(t&&t.totalSeats)||40);if(total<=5)return{total:total,normalRows:0,bench:total};var normal=Math.ceil((total-5)/4);return{total:total,normalRows:normal,bench:total-4*normal}}
+function seatCodesFor(t){var L=seatLayoutFor(t);var rows='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');var out=[];for(var r=0;r<L.normalRows;r++){for(var i=1;i<=4;i++)out.push(rows[r]+i)}for(var j=1;j<=L.bench;j++)out.push(rows[L.normalRows]+j);return out}
+function busFrontHTML(){return '<div class="busFront"><span>🚪 দরজা</span><span>বাসের সামনের দিক</span><span class="busDriver"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.4"/><path d="M12 14.4v6M9.9 10.4L4 8.4M14.1 10.4L20 8.4"/></svg>ড্রাইভার</span></div>'}
+function busRowsHTML(t,cellFn){var L=seatLayoutFor(t);var codes=seatCodesFor(t);var idx=0,html=busFrontHTML();for(var r=0;r<L.normalRows;r++){html+='<div class="busRow">';for(var i=0;i<4;i++){if(i===2)html+='<div class="busAisle" aria-hidden="true"></div>';html+=cellFn(codes[idx++])}html+='</div>'}if(L.bench>0){html+='<div class="busBenchLbl">— পেছনের লম্বা সিট —</div><div class="busRow bench" style="grid-template-columns:repeat('+L.bench+',1fr)">';for(var j=0;j<L.bench;j++)html+=cellFn(codes[idx++]);html+='</div>'}return html}
+/* পুরনো স্কিম (সারিতে ১০ সিট: A1–J10) থেকে নতুন বাস লেআউটে মাইগ্রেশন — সিট-ইনডেক্স একই থাকে, তাই কোনো গেস্টের সিট হারায় না, ডাবল বুকিংও হয় না।
+   পুরনো ইনডেক্স = সারি×১০ + (নম্বর−১); নতুন কোড = ওই ট্যুরের নতুন সিট তালিকার ঠিক ওই ইনডেক্সের কোড (সাধারণ সারিতে floor(ইনডেক্স/৪) সারি, ইনডেক্স%৪+১ নম্বর)।
+   লোকাল ও ক্লাউড — দুই ডেটাতেই চলে; DB.seatLayout=2 সেট হলে আর চলে না। */
+var seatMigPending=false;
+function migrateSeatLayout(){if(!DB||DB.seatLayout===2)return false;var cache={};
+function codesFor(tid){if(!cache[tid]){var t=(DB.tours||[]).find(function(x){return x.id===tid});cache[tid]=t?seatCodesFor(t):[]}return cache[tid]}
+function conv(code,tid){var m=/^([A-J])(10|[1-9])$/.exec(String(code==null?'':code).toUpperCase());if(!m)return code;var idx=(m[1].charCodeAt(0)-65)*10+(Number(m[2])-1);var list=codesFor(tid);return list[idx]||code}
+(DB.guests||[]).forEach(function(g){if(!g.seats||!g.seats.length)return;var ns=g.seats.map(function(s){return conv(s,g.tourId)});if(ns.join(',')!==g.seats.join(','))g.seats=ns});
+if(DB.seatHolds){Object.keys(DB.seatHolds).forEach(function(tid){var h=DB.seatHolds[tid];if(!h)return;var nh={};Object.keys(h).forEach(function(k){nh[conv(k,tid)]=h[k]});DB.seatHolds[tid]=nh})}
+DB.seatLayout=2;return true}
 var DICT={
 'মোবাইল নম্বর':'Mobile Number','পাসওয়ার্ড / PIN':'Password / PIN','পাসওয়ার্ড দেখুন':'Show password','ভাষা / Language':'Language','এক ট্যাপে পুরো অ্যাপের ভাষা বদলান — পছন্দ সেভ থাকবে':'Switch the whole app language with one tap — your choice is saved','অ্যাপের ভাষা / App Language':'App Language',
 'ড্যাশবোর্ড':'Dashboard','আমার ট্যুর সমূহ':'My Tours','সব গেস্ট (সব ট্যুর)':'All Guests (All Tours)','ট্যুর বিস্তারিত':'Tour Details','নতুন গেস্ট এন্ট্রি':'New Guest Entry','গেস্টের বিস্তারিত':'Guest Details','পেমেন্ট এন্ট্রি':'Payment Entry','সিট ম্যানেজমেন্ট':'Seat Management','রিপোর্টস':'Reports','প্রোফাইল':'Profile','ব্যবহারকারী ব্যবস্থাপনা':'User Management','ট্যুর যোগ / এডিট':'Add / Edit Tour','খরচ এন্ট্রি':'Expense Entry','নোটিফিকেশন সেন্টার':'Notification Center','সাহায্য ও সাপোর্ট':'Help & Support','কোম্পানি সেটিংস':'Company Settings',
@@ -770,7 +790,7 @@ function seed(){
   var tours=standardTourRows().map(function(t,i){return makeTour(t,i)});
   /* নতুন ডিভাইসে প্রথমবার: শুধু ১৪টি ট্যুর (ছবিসহ) থাকে — কোনো ডেমো গেস্ট/পেমেন্ট/খরচ নয়, সব হিসাব ০ থেকে শুরু */
   var owner={id:uid()+'own',name:'Delowar Hosain',mobile:'01850599232',role:'admin',active:true,photo:'',salt:'tmcownerseed7f3a9c',ph:'337dfc99-d6ddb2ef'};
-  return{users:[owner],tours:tours,guests:[],expenses:[],notifications:[],liveLocs:{},seatHolds:{},deletedStdTours:[],settings:{name:'Tour Management Cloud (TMC)',tagline:'Travel • Manage • Grow',logo:'',appName:'',address:'',phone:'',email:'',bannerTourId:''},notif:true};
+  return{users:[owner],tours:tours,guests:[],expenses:[],notifications:[],liveLocs:{},seatHolds:{},seatLayout:2,deletedStdTours:[],settings:{name:'Tour Management Cloud (TMC)',tagline:'Travel • Manage • Grow',logo:'',appName:'',address:'',phone:'',email:'',bannerTourId:''},notif:true};
 }
 var DB;
 try{DB=JSON.parse(localStorage.getItem(LS_KEY))||null}catch(e){DB=null}
@@ -811,15 +831,15 @@ window.addEventListener('offline',function(){refreshSyncInd()});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&session&&syncState!=='synced'&&navigator.onLine)startCloudSync()});
 function scheduleCloudPush(){if(!FB_OK||!cloudReady||!fbDocRef)return;pendingPush=true;setSyncState('syncing');clearTimeout(pushTimer);pushTimer=setTimeout(cloudPushNow,1200)}
 function cloudPushNow(){if(!FB_OK||!cloudReady||!fbDocRef)return;var payload='';try{payload=JSON.stringify(DB)}catch(e){return}var ts=Date.now();fbDocRef.set({json:payload,updatedAt:ts,src:deviceId}).then(function(){pendingPush=false;cloudRev=ts;try{localStorage.setItem('tmc_local_ts',String(ts))}catch(e){}setSyncState(navigator.onLine?'synced':'offline')}).catch(function(){pendingPush=false;setSyncState('offline');scheduleSyncRetry()})}
-function applyRemote(jsonStr,rev){if(!jsonStr)return;var cur='';try{cur=JSON.stringify(DB)}catch(e){}if(jsonStr===cur){cloudRev=rev||cloudRev;return}var nd=null;try{nd=JSON.parse(jsonStr)}catch(e){return}if(!nd||!nd.users||!nd.tours)return;var prevMobile=curUser?curUser.mobile:(session&&session.mobile?session.mobile:null);applyingRemote=true;DB=nd;if(!DB.deletedStdTours)DB.deletedStdTours=[];/* ক্লাউড ডেটায় স্ট্যান্ডার্ড ট্যুর কম থাকলে ছবিসহ পূরণ — পূরণ হলে নিচে ক্লাউডেও ফেরত পুশ হবে */ensureStandardTours();try{localStorage.setItem(LS_KEY,JSON.stringify(DB))}catch(e){}applyingRemote=false;cloudRev=rev||Date.now();try{localStorage.setItem('tmc_local_ts',String(cloudRev))}catch(e){}
+function applyRemote(jsonStr,rev){if(!jsonStr)return;var cur='';try{cur=JSON.stringify(DB)}catch(e){}if(jsonStr===cur){cloudRev=rev||cloudRev;return}var nd=null;try{nd=JSON.parse(jsonStr)}catch(e){return}if(!nd||!nd.users||!nd.tours)return;var prevMobile=curUser?curUser.mobile:(session&&session.mobile?session.mobile:null);applyingRemote=true;DB=nd;if(!DB.deletedStdTours)DB.deletedStdTours=[];/* ক্লাউড ডেটায় স্ট্যান্ডার্ড ট্যুর কম থাকলে ছবিসহ পূরণ — পূরণ হলে নিচে ক্লাউডেও ফেরত পুশ হবে */ensureStandardTours();/* ক্লাউড ডেটা পুরনো সিট স্কিমে থাকলে নতুন বাস লেআউটে মাইগ্রেট — হলে নিচে ক্লাউডে ফেরত পুশ হবে */if(migrateSeatLayout())seatMigPending=true;try{localStorage.setItem(LS_KEY,JSON.stringify(DB))}catch(e){}applyingRemote=false;cloudRev=rev||Date.now();try{localStorage.setItem('tmc_local_ts',String(cloudRev))}catch(e){}
 if(session){var u=null,i;for(i=0;i<DB.users.length;i++){if(DB.users[i].id===session.uid){u=DB.users[i];break}}if(!u&&prevMobile){for(i=0;i<DB.users.length;i++){if(DB.users[i].mobile===prevMobile){u=DB.users[i];break}}}if(u&&u.active){session={uid:u.id,mobile:u.mobile};try{localStorage.setItem(SES_KEY,JSON.stringify(session))}catch(e){}}else{toast('🚫 আপনার অ্যাকাউন্টের অনুমতি বন্ধ আছে / অ্যাকাউন্ট নেই');doLogout();return}}
-curUser=me();applyBrand();renderHeaderAvatar();updateBell();var av=document.getElementById('appView');if(av&&av.style.display==='block')show(curView);setSyncState('synced');if(tourRestorePending&&cloudReady){tourRestorePending=false;scheduleCloudPush()}}
+curUser=me();applyBrand();renderHeaderAvatar();updateBell();var av=document.getElementById('appView');if(av&&av.style.display==='block')show(curView);setSyncState('synced');if((tourRestorePending||seatMigPending)&&cloudReady){tourRestorePending=false;seatMigPending=false;scheduleCloudPush()}}
 function attachSnapshot(){if(unsubSnap||!FB_OK||!fbDocRef)return;try{unsubSnap=fbDocRef.onSnapshot(function(snap){if(!snap.exists)return;var d=snap.data();if(!d||!d.json)return;if(d.src===deviceId)return;if(d.updatedAt&&d.updatedAt===cloudRev)return;if(pendingPush)return;applyRemote(d.json,d.updatedAt||Date.now())},function(err){unsubSnap=null;setSyncState('offline');scheduleSyncRetry()})}catch(e){setSyncState('offline');scheduleSyncRetry()}}
 function startCloudSync(){if(!FB_OK||!fbDocRef){setSyncState('offline');return}
 /* সেভ করা সেশন দিয়ে অ্যাপ খুললে Firebase Auth-এর নিজের সেশন ফিরে আসা পর্যন্ত অপেক্ষা —
    নইলে প্রথম রিকোয়েস্ট অনুমতি ছাড়া গিয়ে ব্যর্থ হয় আর পিল চিরকাল "অফলাইন" দেখায় */
 if(fbAuth&&!fbAuth.currentUser&&!authGateDone){setSyncState('syncing');var fired=false;var proceedSync=function(){if(fired)return;fired=true;authGateDone=true;startCloudSync()};var tm=setTimeout(proceedSync,4000);try{var un=fbAuth.onAuthStateChanged(function(){clearTimeout(tm);try{un()}catch(e){}proceedSync()})}catch(e){clearTimeout(tm);proceedSync()}return}
-setSyncState('syncing');fbDocRef.get().then(function(snap){var pushLocal=false;if(snap.exists){var d=snap.data();if(d&&d.json){var localTs=0;try{localTs=Number(localStorage.getItem('tmc_local_ts')||0)}catch(e){}if(localTs>(d.updatedAt||0)&&JSON.stringify(DB)!==d.json){pushLocal=true}else{applyRemote(d.json,d.updatedAt||Date.now())}}else{pushLocal=true}}else{pushLocal=true}cloudReady=true;attachSnapshot();if(pushLocal){cloudPushNow()}else if(tourRestorePending){tourRestorePending=false;cloudPushNow()}else{setSyncState(navigator.onLine?'synced':'offline')}}).catch(function(){cloudReady=true;attachSnapshot();setSyncState('offline');scheduleSyncRetry()})}
+setSyncState('syncing');fbDocRef.get().then(function(snap){var pushLocal=false;if(snap.exists){var d=snap.data();if(d&&d.json){var localTs=0;try{localTs=Number(localStorage.getItem('tmc_local_ts')||0)}catch(e){}if(localTs>(d.updatedAt||0)&&JSON.stringify(DB)!==d.json){pushLocal=true}else{applyRemote(d.json,d.updatedAt||Date.now())}}else{pushLocal=true}}else{pushLocal=true}cloudReady=true;attachSnapshot();if(pushLocal){cloudPushNow()}else if(tourRestorePending||seatMigPending){tourRestorePending=false;seatMigPending=false;cloudPushNow()}else{setSyncState(navigator.onLine?'synced':'offline')}}).catch(function(){cloudReady=true;attachSnapshot();setSyncState('offline');scheduleSyncRetry()})}
 function fbUpdateOwnPass(oldPw,newPw){try{if(!fbAuth||!fbAuth.currentUser||!curUser)return;var cu=fbAuth.currentUser;if(cu.email!==fbEmail2(curUser.mobile))return;cu.updatePassword(fbPass(newPw)).catch(function(){try{var cred=firebase.auth.EmailAuthProvider.credential(fbEmail2(curUser.mobile),fbPass(oldPw));cu.reauthenticateWithCredential(cred).then(function(){cu.updatePassword(fbPass(newPw)).catch(function(){})}).catch(function(){})}catch(e){}})}catch(e){}}
 /* ---- migration: পুরনো ডেটা ঠিক রেখে নতুন ফিল্ড যোগ ---- */
 (function migrate(){
@@ -838,6 +858,8 @@ function fbUpdateOwnPass(oldPw,newPw){try{if(!fbAuth||!fbAuth.currentUser||!curU
   DB.tours.forEach(function(t){if(t.destination===undefined){t.destination='';changed=true}if(t.description===undefined){t.description='';changed=true}if(!t.image){var di=defaultImageFor(t);if(di){t.image=di;changed=true}}});
   /* স্ট্যান্ডার্ড ১৪টি ট্যুরের কোনোটি পুরনো ডেটায় না থাকলে ছবিসহ ফিরিয়ে আনা */
   if(ensureStandardTours())changed=true;
+  /* পুরনো ১০-সিটের সারি স্কিম থাকলে নতুন বাস লেআউটে সিট মাইগ্রেশন */
+  if(migrateSeatLayout())changed=true;
   if(changed)save();
 })();
 var session=null;try{session=JSON.parse(localStorage.getItem(SES_KEY))}catch(e){}
@@ -1082,9 +1104,11 @@ updateGfTotal()}
 function renderGfPicker(){var box=document.getElementById('gfSeatPicker');if(!box)return;var t=tourById(curTourId);if(!t){box.innerHTML='';updateGfTotal();return}
 var holds={};try{holds=cleanHolds(t.id)}catch(e){}
 var map=seatMap();
-var codes=seatCodesFor(t);
-gfSelected.forEach(function(c){if(codes.indexOf(c)<0)codes.push(c)});
-box.innerHTML=codes.map(function(code){if(gfSelected.indexOf(code)>=0)return '<button type="button" class="seat pickSel" data-gfp="'+code+'">✓ '+convDigits(code)+'</button>';var info=map[code];var ownSeat=!!(info&&editGuestId&&info.g&&info.g.id===editGuestId);if(info&&!ownSeat)return '<button type="button" class="seat oth" disabled>'+convDigits(code)+'</button>';if(holds[code]&&!ownSeat)return '<button type="button" class="seat held" disabled>'+convDigits(code)+' ⏳</button>';return '<button type="button" class="seat free" data-gfp="'+code+'">'+convDigits(code)+'</button>'}).join('');
+function gfCell(code){if(gfSelected.indexOf(code)>=0)return '<button type="button" class="seat pickSel" data-gfp="'+code+'">✓ '+convDigits(code)+'</button>';var info=map[code];var ownSeat=!!(info&&editGuestId&&info.g&&info.g.id===editGuestId);if(info&&!ownSeat)return '<button type="button" class="seat oth" disabled>'+convDigits(code)+'</button>';if(holds[code]&&!ownSeat)return '<button type="button" class="seat held" disabled>'+convDigits(code)+' ⏳</button>';return '<button type="button" class="seat free" data-gfp="'+code+'">'+convDigits(code)+'</button>'}
+var html=busRowsHTML(t,gfCell);
+var stdCodes=seatCodesFor(t);var extra=gfSelected.filter(function(c){return stdCodes.indexOf(c)<0});
+if(extra.length)html+='<div class="busRow" style="grid-template-columns:repeat('+Math.min(extra.length,4)+',1fr);margin-top:7px">'+extra.map(gfCell).join('')+'</div>';
+box.innerHTML=html;
 box.querySelectorAll('[data-gfp]').forEach(function(b){b.addEventListener('click',function(){var code=b.dataset.gfp;var i=gfSelected.indexOf(code);if(i>=0)gfSelected.splice(i,1);else gfSelected.push(code);gfPickerTouched=true;syncGfCounts();renderGfPicker()})});
 syncGfCounts()}
 document.getElementById('gfSeats').addEventListener('input',function(e){gfSelected=bn2en(e.target.value).split(',').map(function(s){return s.trim().toUpperCase()}).filter(Boolean);gfPickerTouched=true;renderGfPicker()});
@@ -1169,8 +1193,8 @@ document.getElementById('seatSelClear').addEventListener('click',function(){seat
 document.getElementById('seatSelGo').addEventListener('click',function(){if(!seatSel.length)return toast('আগে অন্তত একটি খালি সিট বাছুন');
 if(seatPick){gfSelected=seatSel.slice();gfPickerTouched=true;seatPick=false;seatSel=[];show('guestForm');toast('✅ '+gfSelected.length+'টি সিট বাছাই হয়েছে');return}
 var codes=seatSel.slice();seatSel=[];seatMulti=false;fillGuestSeats(codes)});
-function renderSeats(){var t=tourById(curTourId);if(!t)return;document.getElementById('busLabel').textContent=esc(t.name)+' • বাস - ১';var holds=cleanHolds(t.id);var map=seatMap();var rows='ABCDEFGHIJ'.split(''),html='',booked=0,held=0,total=t.totalSeats;var perRow=10,count=0;
-for(var r=0;r<rows.length&&count<total;r++){for(var i=1;i<=perRow&&count<total;i++){var code=rows[r]+i;count++;var info=map[code];var hd=holds[code];var cls=info?(info.conf?'conf':'booked'):(hd?'held':'free');if(info)booked++;else if(hd)held++;var isSel=seatSel.indexOf(code)>=0;html+='<button class="seat '+cls+(isSel?' sel':'')+'" data-seat="'+code+'">'+(isSel?'✓ ':'')+convDigits(code)+(hd&&!info?' ⏳':'')+'</button>'}}
+function renderSeats(){var t=tourById(curTourId);if(!t)return;document.getElementById('busLabel').textContent=esc(t.name)+' • বাস - ১';var holds=cleanHolds(t.id);var map=seatMap();var booked=0,held=0,total=Number(t.totalSeats)||0;
+var html=busRowsHTML(t,function(code){var info=map[code];var hd=holds[code];var cls=info?(info.conf?'conf':'booked'):(hd?'held':'free');if(info)booked++;else if(hd)held++;var isSel=seatSel.indexOf(code)>=0;return '<button class="seat '+cls+(isSel?' sel':'')+'" data-seat="'+code+'">'+(isSel?'✓ ':'')+convDigits(code)+(hd&&!info?' ⏳':'')+'</button>'});
 var occ=total?Math.round(booked/total*100):0;
 document.getElementById('seatGrid').innerHTML=html;document.getElementById('seatCountTxt').innerHTML='🔴 লাইভ সিট ম্যাপ — সব ডিভাইসে সাথে সাথে আপডেট হয়<br>বুকড: '+convDigits(booked)+' | হোল্ড: '+convDigits(held)+' | খালি: '+convDigits(total-booked-held)+' | মোট: '+convDigits(total)+'<br>সিট পূর্ণ: '+convDigits(occ)+'%<div style="background:#e2e8f0;border-radius:999px;height:10px;overflow:hidden;margin-top:8px"><div style="background:#2563eb;height:100%;width:'+occ+'%"></div></div>';
 updateSeatBar();
