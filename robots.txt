@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kstrig.github.io/tour-management-cloud/sitemap.xml
